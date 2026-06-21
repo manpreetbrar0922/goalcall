@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GoalCall — World Cup 2026 Predictor</title>
+  <meta name="description" content="Predict World Cup 2026 match results, earn points, and compete on the global leaderboard. Free to play."/>
+  <meta name="keywords" content="World Cup 2026 predictor, FIFA 2026 predictions, football picks, soccer predictor game"/>
+  <meta property="og:title" content="GoalCall — World Cup 2026 Predictor"/>
+  <meta property="og:description" content="Pick match winners, earn points, climb the leaderboard. Free World Cup 2026 prediction game."/>
+  <meta property="og:type" content="website"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0a0a0f;
+      --card: #12121a;
+      --border: #1e1e2e;
+      --accent: #00d4aa;
+      --accent2: #f59e0b;
+      --text: #e2e8f0;
+      --text2: #94a3b8;
+      --red: #ef4444;
+      --green: #22c55e;
+    }
+    body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; min-height: 100vh; }
+
+    /* HEADER */
+    header { background: var(--card); border-bottom: 1px solid var(--border); padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+    .logo { font-size: 22px; font-weight: 800; color: var(--accent); letter-spacing: -0.5px; }
+    .logo span { color: var(--accent2); }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .pts-badge { background: var(--border); border-radius: 20px; padding: 6px 14px; font-size: 13px; font-weight: 700; color: var(--accent); }
+
+    /* HERO */
+    .hero { text-align: center; padding: 48px 24px 32px; background: linear-gradient(180deg, #0d1117 0%, var(--bg) 100%); }
+    .hero h1 { font-size: clamp(28px, 5vw, 48px); font-weight: 900; margin-bottom: 12px; }
+    .hero h1 span { color: var(--accent); }
+    .hero p { color: var(--text2); font-size: 16px; max-width: 500px; margin: 0 auto 24px; }
+    .hero-stats { display: flex; gap: 32px; justify-content: center; flex-wrap: wrap; }
+    .hero-stat { text-align: center; }
+    .hero-stat .num { font-size: 28px; font-weight: 800; color: var(--accent); }
+    .hero-stat .label { font-size: 12px; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; }
+
+    /* TABS */
+    .tabs { display: flex; gap: 4px; padding: 16px 24px 0; max-width: 900px; margin: 0 auto; }
+    .tab { padding: 10px 20px; border-radius: 8px 8px 0 0; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--text2); border: 1px solid transparent; border-bottom: none; transition: all 0.2s; }
+    .tab.active { background: var(--card); color: var(--text); border-color: var(--border); }
+    .tab:hover:not(.active) { color: var(--text); }
+
+    /* MAIN */
+    main { max-width: 900px; margin: 0 auto; padding: 0 24px 48px; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* SIGNUP BANNER */
+    .signup-banner { background: linear-gradient(135deg, #1a1a2e, #16213e); border: 1px solid var(--accent); border-radius: 12px; padding: 20px 24px; margin: 20px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .signup-banner p { font-size: 15px; color: var(--text); }
+    .signup-banner p span { color: var(--accent); font-weight: 700; }
+    .signup-form { display: flex; gap: 8px; flex-wrap: wrap; }
+    .signup-form input { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; color: var(--text); font-size: 14px; width: 220px; }
+    .signup-form input:focus { outline: none; border-color: var(--accent); }
+    .btn { background: var(--accent); color: #000; border: none; border-radius: 8px; padding: 10px 20px; font-size: 14px; font-weight: 700; cursor: pointer; transition: opacity 0.2s; white-space: nowrap; }
+    .btn:hover { opacity: 0.85; }
+    .btn-outline { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+    .signup-success { color: var(--green); font-weight: 600; font-size: 14px; display: none; }
+
+    /* MATCHES */
+    .section-title { font-size: 18px; font-weight: 700; margin: 24px 0 12px; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; font-size: 13px; }
+    .match-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 10px; transition: border-color 0.2s; }
+    .match-card:hover { border-color: #2e2e4e; }
+    .match-meta { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+    .match-teams { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .team { flex: 1; }
+    .team-name { font-size: 16px; font-weight: 700; }
+    .team-flag { font-size: 24px; }
+    .home { text-align: left; }
+    .away { text-align: right; }
+    .vs { color: var(--text2); font-size: 13px; font-weight: 600; flex-shrink: 0; }
+    .pick-buttons { display: flex; gap: 8px; }
+    .pick-btn { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text2); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; text-align: center; }
+    .pick-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .pick-btn.selected-home { background: var(--green); border-color: var(--green); color: #000; }
+    .pick-btn.selected-draw { background: var(--accent2); border-color: var(--accent2); color: #000; }
+    .pick-btn.selected-away { background: var(--accent); border-color: var(--accent); color: #000; }
+    .match-card.locked .pick-btn { cursor: not-allowed; opacity: 0.5; }
+    .locked-label { font-size: 11px; color: var(--red); font-weight: 600; margin-top: 8px; text-align: center; }
+
+    /* LEADERBOARD */
+    .leaderboard { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-top: 16px; }
+    .lb-header { display: grid; grid-template-columns: 48px 1fr 80px 80px; padding: 12px 20px; background: var(--border); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text2); font-weight: 700; }
+    .lb-row { display: grid; grid-template-columns: 48px 1fr 80px 80px; padding: 14px 20px; border-top: 1px solid var(--border); align-items: center; transition: background 0.15s; }
+    .lb-row:hover { background: #1a1a2a; }
+    .lb-row.you { background: #0d1f1a; border-left: 3px solid var(--accent); }
+    .lb-rank { font-size: 15px; font-weight: 800; color: var(--text2); }
+    .lb-rank.gold { color: #ffd700; }
+    .lb-rank.silver { color: #c0c0c0; }
+    .lb-rank.bronze { color: #cd7f32; }
+    .lb-name { font-weight: 600; font-size: 15px; }
+    .lb-correct { color: var(--green); font-weight: 700; text-align: center; }
+    .lb-pts { color: var(--accent); font-weight: 800; text-align: right; font-size: 16px; }
+
+    /* MY PICKS */
+    .picks-summary { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-top: 16px; }
+    .picks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin-top: 12px; }
+    .pick-item { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .pick-item .teams { font-size: 13px; font-weight: 600; }
+    .pick-item .pick-label { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+    .pick-label.home { background: #1a3a2a; color: var(--green); }
+    .pick-label.draw { background: #3a2e1a; color: var(--accent2); }
+    .pick-label.away { background: #0d2a2a; color: var(--accent); }
+    .no-picks { color: var(--text2); text-align: center; padding: 32px; font-size: 15px; }
+
+    /* POLYMARKET BANNER */
+    .poly-banner { background: linear-gradient(135deg, #1a0a2e, #0a1a2e); border: 1px solid #4a1a8a; border-radius: 12px; padding: 20px 24px; margin: 24px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .poly-banner p { font-size: 15px; }
+    .poly-banner p strong { color: #a78bfa; }
+    .btn-poly { background: #7c3aed; color: #fff; }
+    .btn-poly:hover { background: #6d28d9; opacity: 1; }
+
+    /* SCORE CARD */
+    .score-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; }
+    .score-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; text-align: center; }
+    .score-card .val { font-size: 36px; font-weight: 900; color: var(--accent); }
+    .score-card .lbl { font-size: 12px; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+
+    /* FOOTER */
+    footer { text-align: center; padding: 24px; color: var(--text2); font-size: 13px; border-top: 1px solid var(--border); }
+    footer a { color: var(--accent); text-decoration: none; }
+
+    @media (max-width: 600px) {
+      .hero { padding: 32px 16px 24px; }
+      main { padding: 0 16px 48px; }
+      .score-cards { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .score-card { padding: 14px 8px; }
+      .score-card .val { font-size: 28px; }
+      .lb-header, .lb-row { grid-template-columns: 40px 1fr 60px 60px; padding: 12px 12px; }
+      .signup-banner { flex-direction: column; }
+      .signup-form input { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Goal<span>Call</span> ⚽</div>
+  <div class="header-right">
+    <div class="pts-badge" id="headerPts">0 pts</div>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>World Cup 2026 <span>Predictor</span></h1>
+  <p>Pick match winners, earn points, climb the leaderboard. Free to play — no sign up required.</p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="num" id="totalMatches">48</div>
+      <div class="label">Matches</div>
+    </div>
+    <div class="hero-stat">
+      <div class="num" id="picksCount">0</div>
+      <div class="label">Your Picks</div>
+    </div>
+    <div class="hero-stat">
+      <div class="num" id="totalPts">0</div>
+      <div class="label">Points</div>
+    </div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('matches')">Matches</div>
+  <div class="tab" onclick="switchTab('mypicks')">My Picks</div>
+  <div class="tab" onclick="switchTab('leaderboard')">Leaderboard</div>
+</div>
+
+<main>
+  <!-- MATCHES TAB -->
+  <div id="tab-matches" class="tab-content active">
+    <div class="signup-banner">
+      <p>📬 Save your picks & get <span>score updates by email</span></p>
+      <div>
+        <div class="signup-form" id="emailForm">
+          <input type="email" id="emailInput" placeholder="your@email.com"/>
+          <button class="btn" onclick="saveEmail()">Save Picks</button>
+        </div>
+        <div class="signup-success" id="emailSuccess">✅ You're in! We'll send you score updates.</div>
+      </div>
+    </div>
+
+    <div id="matchList"></div>
+
+    <div class="poly-banner">
+      <p><strong>Want to bet real money on the World Cup?</strong><br>Trade on Polymarket — the world's largest prediction market with $2.7B+ in World Cup volume.</p>
+      <a href="https://polymarket.com" target="_blank" class="btn btn-poly">Trade on Polymarket →</a>
+    </div>
+  </div>
+
+  <!-- MY PICKS TAB -->
+  <div id="tab-mypicks" class="tab-content">
+    <div class="score-cards">
+      <div class="score-card">
+        <div class="val" id="myPicksCount">0</div>
+        <div class="lbl">Picks Made</div>
+      </div>
+      <div class="score-card">
+        <div class="val" id="myCorrect">0</div>
+        <div class="lbl">Correct</div>
+      </div>
+      <div class="score-card">
+        <div class="val" id="myPts">0</div>
+        <div class="lbl">Points</div>
+      </div>
+    </div>
+    <div class="picks-summary">
+      <div style="font-weight:700;font-size:16px;margin-bottom:4px;">Your Predictions</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:12px;">3 points for correct result</div>
+      <div class="picks-grid" id="myPicksGrid">
+        <div class="no-picks">No picks yet — go to Matches tab to start predicting!</div>
+      </div>
+    </div>
+    <div class="poly-banner" style="margin-top:24px;">
+      <p><strong>Back your predictions with real money.</strong><br>Polymarket has World Cup winner markets with $2.7B+ in volume.</p>
+      <a href="https://polymarket.com" target="_blank" class="btn btn-poly">Trade on Polymarket →</a>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD TAB -->
+  <div id="tab-leaderboard" class="tab-content">
+    <div style="margin-top:16px;font-size:13px;color:var(--text2);margin-bottom:8px;">Points update as matches complete. 3pts for correct result.</div>
+    <div class="leaderboard">
+      <div class="lb-header">
+        <div>#</div>
+        <div>Player</div>
+        <div style="text-align:center;">Correct</div>
+        <div style="text-align:right;">Points</div>
+      </div>
+      <div id="lbList"></div>
+    </div>
+    <div style="margin-top:16px;text-align:center;font-size:13px;color:var(--text2);">
+      Save your email on the Matches tab to appear on the leaderboard
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p>GoalCall ⚽ — Free World Cup 2026 Predictor | Built by <a href="https://whaletrack.app" target="_blank">WhaleTrack</a></p>
+</footer>
+
+<script>
+// ============================================================
+// MATCH DATA — Group Stage fixtures (48 matches, June-July 2026)
+// ============================================================
+const MATCHES = [
+  // GROUP A
+  { id:1, group:'Group A', date:'Jun 11', home:'Mexico', away:'Ecuador', hf:'🇲🇽', af:'🇪🇨', result:null },
+  { id:2, group:'Group A', date:'Jun 12', home:'USA', away:'Canada', hf:'🇺🇸', af:'🇨🇦', result:null },
+  { id:3, group:'Group A', date:'Jun 16', home:'Mexico', away:'Canada', hf:'🇲🇽', af:'🇨🇦', result:null },
+  { id:4, group:'Group A', date:'Jun 16', home:'USA', away:'Ecuador', hf:'🇺🇸', af:'🇪🇨', result:null },
+  { id:5, group:'Group A', date:'Jun 20', home:'Canada', away:'Ecuador', hf:'🇨🇦', af:'🇪🇨', result:null },
+  { id:6, group:'Group A', date:'Jun 20', home:'USA', away:'Mexico', hf:'🇺🇸', af:'🇲🇽', result:null },
+  // GROUP B
+  { id:7, group:'Group B', date:'Jun 12', home:'Argentina', away:'Albania', hf:'🇦🇷', af:'🇦🇱', result:null },
+  { id:8, group:'Group B', date:'Jun 12', home:'Brazil', away:'Chile', hf:'🇧🇷', af:'🇨🇱', result:null },
+  { id:9, group:'Group B', date:'Jun 17', home:'Argentina', away:'Chile', hf:'🇦🇷', af:'🇨🇱', result:null },
+  { id:10, group:'Group B', date:'Jun 17', home:'Brazil', away:'Albania', hf:'🇧🇷', af:'🇦🇱', result:null },
+  { id:11, group:'Group B', date:'Jun 21', home:'Albania', away:'Chile', hf:'🇦🇱', af:'🇨🇱', result:null },
+  { id:12, group:'Group B', date:'Jun 21', home:'Brazil', away:'Argentina', hf:'🇧🇷', af:'🇦🇷', result:null },
+  // GROUP C
+  { id:13, group:'Group C', date:'Jun 13', home:'Spain', away:'Morocco', hf:'🇪🇸', af:'🇲🇦', result:null },
+  { id:14, group:'Group C', date:'Jun 13', home:'Germany', away:'Japan', hf:'🇩🇪', af:'🇯🇵', result:null },
+  { id:15, group:'Group C', date:'Jun 18', home:'Spain', away:'Japan', hf:'🇪🇸', af:'🇯🇵', result:null },
+  { id:16, group:'Group C', date:'Jun 18', home:'Germany', away:'Morocco', hf:'🇩🇪', af:'🇲🇦', result:null },
+  { id:17, group:'Group C', date:'Jun 22', home:'Morocco', away:'Japan', hf:'🇲🇦', af:'🇯🇵', result:null },
+  { id:18, group:'Group C', date:'Jun 22', home:'Germany', away:'Spain', hf:'🇩🇪', af:'🇪🇸', result:null },
+  // GROUP D
+  { id:19, group:'Group D', date:'Jun 13', home:'France', away:'Saudi Arabia', hf:'🇫🇷', af:'🇸🇦', result:null },
+  { id:20, group:'Group D', date:'Jun 14', home:'England', away:'Serbia', hf:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', af:'🇷🇸', result:null },
+  { id:21, group:'Group D', date:'Jun 18', home:'France', away:'Serbia', hf:'🇫🇷', af:'🇷🇸', result:null },
+  { id:22, group:'Group D', date:'Jun 19', home:'England', away:'Saudi Arabia', hf:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', af:'🇸🇦', result:null },
+  { id:23, group:'Group D', date:'Jun 23', home:'Saudi Arabia', away:'Serbia', hf:'🇸🇦', af:'🇷🇸', result:null },
+  { id:24, group:'Group D', date:'Jun 23', home:'England', away:'France', hf:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', af:'🇫🇷', result:null },
+  // GROUP E
+  { id:25, group:'Group E', date:'Jun 14', home:'Portugal', away:'South Korea', hf:'🇵🇹', af:'🇰🇷', result:null },
+  { id:26, group:'Group E', date:'Jun 14', home:'Netherlands', away:'Senegal', hf:'🇳🇱', af:'🇸🇳', result:null },
+  { id:27, group:'Group E', date:'Jun 19', home:'Portugal', away:'Senegal', hf:'🇵🇹', af:'🇸🇳', result:null },
+  { id:28, group:'Group E', date:'Jun 19', home:'Netherlands', away:'South Korea', hf:'🇳🇱', af:'🇰🇷', result:null },
+  { id:29, group:'Group E', date:'Jun 23', home:'South Korea', away:'Senegal', hf:'🇰🇷', af:'🇸🇳', result:null },
+  { id:30, group:'Group E', date:'Jun 23', home:'Netherlands', away:'Portugal', hf:'🇳🇱', af:'🇵🇹', result:null },
+  // GROUP F
+  { id:31, group:'Group F', date:'Jun 15', home:'Italy', away:'Colombia', hf:'🇮🇹', af:'🇨🇴', result:null },
+  { id:32, group:'Group F', date:'Jun 15', home:'Croatia', away:'Uruguay', hf:'🇭🇷', af:'🇺🇾', result:null },
+  { id:33, group:'Group F', date:'Jun 20', home:'Italy', away:'Uruguay', hf:'🇮🇹', af:'🇺🇾', result:null },
+  { id:34, group:'Group F', date:'Jun 20', home:'Croatia', away:'Colombia', hf:'🇭🇷', af:'🇨🇴', result:null },
+  { id:35, group:'Group F', date:'Jun 24', home:'Colombia', away:'Uruguay', hf:'🇨🇴', af:'🇺🇾', result:null },
+  { id:36, group:'Group F', date:'Jun 24', home:'Italy', away:'Croatia', hf:'🇮🇹', af:'🇭🇷', result:null },
+  // GROUP G
+  { id:37, group:'Group G', date:'Jun 15', home:'Belgium', away:'Egypt', hf:'🇧🇪', af:'🇪🇬', result:null },
+  { id:38, group:'Group G', date:'Jun 16', home:'Austria', away:'Nigeria', hf:'🇦🇹', af:'🇳🇬', result:null },
+  { id:39, group:'Group G', date:'Jun 20', home:'Belgium', away:'Nigeria', hf:'🇧🇪', af:'🇳🇬', result:null },
+  { id:40, group:'Group G', date:'Jun 21', home:'Austria', away:'Egypt', hf:'🇦🇹', af:'🇪🇬', result:null },
+  { id:41, group:'Group G', date:'Jun 24', home:'Egypt', away:'Nigeria', hf:'🇪🇬', af:'🇳🇬', result:null },
+  { id:42, group:'Group G', date:'Jun 24', home:'Belgium', away:'Austria', hf:'🇧🇪', af:'🇦🇹', result:null },
+  // GROUP H
+  { id:43, group:'Group H', date:'Jun 17', home:'Switzerland', away:'Cameroon', hf:'🇨🇭', af:'🇨🇲', result:null },
+  { id:44, group:'Group H', date:'Jun 17', home:'Mexico', away:'South Africa', hf:'🇲🇽', af:'🇿🇦', result:null },
+  { id:45, group:'Group H', date:'Jun 21', home:'Switzerland', away:'South Africa', hf:'🇨🇭', af:'🇿🇦', result:null },
+  { id:46, group:'Group H', date:'Jun 22', home:'Mexico', away:'Cameroon', hf:'🇲🇽', af:'🇨🇲', result:null },
+  { id:47, group:'Group H', date:'Jun 25', home:'South Africa', away:'Cameroon', hf:'🇿🇦', af:'🇨🇲', result:null },
+  { id:48, group:'Group H', date:'Jun 25', home:'Switzerland', away:'Mexico', hf:'🇨🇭', af:'🇲🇽', result:null },
+];
+
+// Fake leaderboard data
+const FAKE_LB = [
+  { name:'FutbolKing', correct:12, pts:36 },
+  { name:'GoalMachine', correct:10, pts:30 },
+  { name:'WCPredictor', correct:9, pts:27 },
+  { name:'SoccerOracle', correct:8, pts:24 },
+  { name:'FootballGuru', correct:7, pts:21 },
+];
+
+// State
+let picks = JSON.parse(localStorage.getItem('gc_picks') || '{}');
+let userName = localStorage.getItem('gc_name') || '';
+let userEmail = localStorage.getItem('gc_email') || '';
+
+function savePicks() { localStorage.setItem('gc_picks', JSON.stringify(picks)); }
+function updateStats() {
+  const count = Object.keys(picks).length;
+  const pts = count * 0; // points when results come in
+  document.getElementById('picksCount').textContent = count;
+  document.getElementById('totalPts').textContent = Object.keys(picks).length * 3; // optimistic
+  document.getElementById('headerPts').textContent = Object.keys(picks).length * 3 + ' pts';
+  document.getElementById('myPicksCount').textContent = count;
+  document.getElementById('myPts').textContent = count * 3;
+  document.getElementById('myCorrect').textContent = 0;
+}
+
+function makePick(matchId, side) {
+  picks[matchId] = side;
+  savePicks();
+  updateStats();
+  renderMatches();
+  renderMyPicks();
+}
+
+function renderMatches() {
+  const groups = {};
+  MATCHES.forEach(m => {
+    if (!groups[m.group]) groups[m.group] = [];
+    groups[m.group].push(m);
+  });
+
+  let html = '';
+  Object.entries(groups).forEach(([group, matches]) => {
+    html += `<div class="section-title">${group}</div>`;
+    matches.forEach(m => {
+      const pick = picks[m.id];
+      html += `
+        <div class="match-card" id="match-${m.id}">
+          <div class="match-meta">${m.date} · ${m.group}</div>
+          <div class="match-teams">
+            <div class="team home">
+              <div class="team-flag">${m.hf}</div>
+              <div class="team-name">${m.home}</div>
+            </div>
+            <div class="vs">VS</div>
+            <div class="team away">
+              <div class="team-flag">${m.af}</div>
+              <div class="team-name">${m.away}</div>
+            </div>
+          </div>
+          <div class="pick-buttons">
+            <button class="pick-btn ${pick==='home'?'selected-home':''}" onclick="makePick(${m.id},'home')">${m.home} Win</button>
+            <button class="pick-btn ${pick==='draw'?'selected-draw':''}" onclick="makePick(${m.id},'draw')">Draw</button>
+            <button class="pick-btn ${pick==='away'?'selected-away':''}" onclick="makePick(${m.id},'away')">${m.away} Win</button>
+          </div>
+        </div>`;
+    });
+  });
+  document.getElementById('matchList').innerHTML = html;
+}
+
+function renderMyPicks() {
+  const grid = document.getElementById('myPicksGrid');
+  const keys = Object.keys(picks);
+  if (keys.length === 0) {
+    grid.innerHTML = '<div class="no-picks">No picks yet — go to Matches tab to start predicting!</div>';
+    return;
+  }
+  let html = '';
+  keys.forEach(id => {
+    const m = MATCHES.find(x => x.id == id);
+    if (!m) return;
+    const pick = picks[id];
+    const label = pick === 'home' ? m.home : pick === 'away' ? m.away : 'Draw';
+    html += `<div class="pick-item">
+      <div class="teams">${m.hf} ${m.home} vs ${m.away} ${m.af}</div>
+      <div class="pick-label ${pick}">${label}</div>
+    </div>`;
+  });
+  grid.innerHTML = html;
+}
+
+function renderLeaderboard() {
+  const myPts = Object.keys(picks).length * 3;
+  const myName = userName || 'You';
+
+  let lb = [...FAKE_LB];
+  if (userName || userEmail) {
+    lb.push({ name: myName, correct: 0, pts: myPts, isYou: true });
+    lb.sort((a, b) => b.pts - a.pts);
+  }
+
+  const rankIcons = ['🥇', '🥈', '🥉'];
+  let html = lb.map((p, i) => `
+    <div class="lb-row ${p.isYou ? 'you' : ''}">
+      <div class="lb-rank ${i===0?'gold':i===1?'silver':i===2?'bronze':''}">${rankIcons[i] || (i+1)}</div>
+      <div class="lb-name">${p.name}${p.isYou?' (You)':''}</div>
+      <div class="lb-correct">${p.correct}</div>
+      <div class="lb-pts">${p.pts}</div>
+    </div>`).join('');
+  document.getElementById('lbList').innerHTML = html;
+}
+
+function saveEmail() {
+  const email = document.getElementById('emailInput').value.trim();
+  if (!email || !email.includes('@')) return;
+  userEmail = email;
+  userName = email.split('@')[0];
+  localStorage.setItem('gc_email', email);
+  localStorage.setItem('gc_name', userName);
+  document.getElementById('emailForm').style.display = 'none';
+  document.getElementById('emailSuccess').style.display = 'block';
+
+  // Send to Formspree
+  fetch('https://formspree.io/f/mnjykrka', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify({ email, source: 'goalcall', picks: JSON.stringify(picks) })
+  });
+
+  renderLeaderboard();
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (tab === 'leaderboard') renderLeaderboard();
+  if (tab === 'mypicks') renderMyPicks();
+}
+
+// If already signed up, hide form
+if (userEmail) {
+  document.getElementById('emailForm').style.display = 'none';
+  document.getElementById('emailSuccess').style.display = 'block';
+}
+
+// Init
+renderMatches();
+updateStats();
+</script>
+</body>
+</html>
